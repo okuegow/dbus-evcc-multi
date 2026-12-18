@@ -7,7 +7,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) has no Python 3.9 build; 24.04 does. 3.9 is the
+    # closest CI gets to the Python 3.8 on Venus OS.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
