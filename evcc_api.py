@@ -19,6 +19,7 @@ class EvccUnreachable(Exception):
 class Loadpoint:
     title: str
     mode: str = "off"
+    always_charge: str = "off"
     connected: bool = False
     charging: bool = False
     charge_power: float = 0.0
@@ -80,6 +81,7 @@ def _parse_loadpoints(state: dict) -> List[Loadpoint]:
         out.append(Loadpoint(
             title=str(raw.get("title") or "Loadpoint"),
             mode=str(raw.get("mode") or "off"),
+            always_charge=str(raw.get("alwaysCharge") or "off"),
             connected=bool(raw.get("connected", False)),
             charging=bool(raw.get("charging", False)),
             charge_power=float(raw.get("chargePower") or 0.0),

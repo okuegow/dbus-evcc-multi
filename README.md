@@ -61,7 +61,7 @@ ssh root@<gx-device>
 
 ```sh
 wget -O /tmp/dbus-evcc-multi.tar.gz \
-  https://github.com/okuegow/dbus-evcc-multi/releases/download/v2.7/dbus-evcc-multi-v2.7.tar.gz
+  https://github.com/okuegow/dbus-evcc-multi/releases/download/v2.8/dbus-evcc-multi-v2.8.tar.gz
 tar xzf /tmp/dbus-evcc-multi.tar.gz -C /data
 /data/dbus-evcc-multi/setup.sh
 ```
@@ -78,7 +78,7 @@ After logging in (step 1 above), run on the device:
 ```sh
 # download & extract
 wget -O /tmp/dbus-evcc-multi.tar.gz \
-  https://github.com/okuegow/dbus-evcc-multi/releases/download/v2.7/dbus-evcc-multi-v2.7.tar.gz
+  https://github.com/okuegow/dbus-evcc-multi/releases/download/v2.8/dbus-evcc-multi-v2.8.tar.gz
 tar xzf /tmp/dbus-evcc-multi.tar.gz -C /data
 
 # install (creates config.ini from config.ini.example), set your EVCC

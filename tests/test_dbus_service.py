@@ -424,17 +424,45 @@ def test_status_not_charged_without_vehicle_soc():
 
 def test_status_waiting_for_sun_in_pv_modes():
     assert evcc_status(_lp(mode="pv", enabled=False)) == STATUS_WAITING_FOR_SUN
-    assert evcc_status(_lp(mode="minpv", enabled=False)) == STATUS_WAITING_FOR_SUN
+    # EVCC >= 0.321 reports pv as smart with alwaysCharge off.
+    assert evcc_status(_lp(mode="smart", always_charge="off", enabled=False)) == STATUS_WAITING_FOR_SUN
+
+
+def test_status_connected_when_enabled_but_not_drawing():
+    """EVCC has released the charger (smart with alwaysCharge on, or enough
+    surplus), but the device draws nothing, e.g. a heating element whose
+    thermostat is open. That is not waiting for sun."""
+    assert evcc_status(_lp(mode="smart", enabled=True)) == STATUS_CONNECTED
+    assert evcc_status(_lp(mode="pv", enabled=True)) == STATUS_CONNECTED
+
+
+def test_status_waiting_for_start_when_always_charge_is_held_back():
+    """Always charge (minpv, or smart + alwaysCharge in EVCC 0.321) never
+    waits for surplus. If EVCC still holds the charger back, e.g. a heat pump at
+    its temperature limit, that is not waiting for sun."""
+    assert evcc_status(_lp(mode="smart", always_charge="on", enabled=False)) == STATUS_WAITING_FOR_START
+    assert evcc_status(_lp(mode="smart", always_charge="once", enabled=False)) == STATUS_WAITING_FOR_START
+    assert evcc_status(_lp(mode="minpv", enabled=False)) == STATUS_WAITING_FOR_START
 
 
 def test_status_waiting_for_start_when_evcc_disabled_it():
     assert evcc_status(_lp(mode="off", enabled=False)) == STATUS_WAITING_FOR_START
+    assert evcc_status(_lp(mode="now", enabled=False)) == STATUS_WAITING_FOR_START
 
 
 def test_mode_scheduled_beats_pv():
     assert evcc_mode(_lp(mode="pv", plan_active=True)) == MODE_SCHEDULED
+    assert evcc_mode(_lp(mode="smart", plan_active=True)) == MODE_SCHEDULED
     assert evcc_mode(_lp(mode="pv")) == MODE_AUTO
     assert evcc_mode(_lp(mode="now")) == MODE_MANUAL
+
+
+def test_mode_smart_is_auto():
+    """EVCC 0.321 replaced pv/minpv with smart; minpv is smart plus
+    alwaysCharge on. Both are Auto on Venus OS."""
+    assert evcc_mode(_lp(mode="smart")) == MODE_AUTO
+    assert evcc_mode(_lp(mode="minpv")) == MODE_AUTO
+    assert evcc_mode(_lp(mode="off")) == MODE_MANUAL
 
 
 def test_identity_paths_published(monkeypatch):

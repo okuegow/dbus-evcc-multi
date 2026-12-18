@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8] - 2026-12-18
+
+### Fixed
+- Loadpoints in EVCC's `smart` mode are shown as Auto again. EVCC 0.321
+  replaced the modes `pv` and `minpv` with `smart` (`minpv` is now `smart` with
+  "always charge" on), and the bridge only recognised modes containing "pv".
+  Venus OS and VRM therefore showed every solar loadpoint as Manual and never
+  as "Waiting for sun". `pv` and `minpv` from older EVCC releases still map to
+  Auto.
+- "Waiting for sun" is only shown while EVCC holds the charger back for lack
+  of surplus. A loadpoint that EVCC has released but that draws nothing (a
+  heating element at temperature, a full car without SoC) now shows Connected.
+  A loadpoint with "always charge" on (formerly `minpv`) never waits for
+  surplus; if EVCC holds it back anyway, it shows "Waiting for start".
+
 ## [2.7] - 2026-09-27
 
 ### Fixed

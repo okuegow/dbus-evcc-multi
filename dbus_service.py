@@ -39,6 +39,11 @@ MODE_MANUAL = 0
 MODE_AUTO = 1
 MODE_SCHEDULED = 2
 
+# Modes in which EVCC follows the PV surplus. EVCC 0.321 replaced pv and minpv
+# with smart (minpv = smart with alwaysCharge on); older releases still report
+# pv/minpv.
+SOLAR_MODES = ("pv", "minpv", "smart")
+
 _VICTRON_VELIB = "/opt/victronenergy/dbus-systemcalc-py/ext/velib_python"
 if os.path.isdir(_VICTRON_VELIB) and _VICTRON_VELIB not in sys.path:
     sys.path.insert(1, _VICTRON_VELIB)
@@ -94,25 +99,34 @@ def evcc_status(lp: Loadpoint) -> int:
     # Connected, not charging. Why not?
     if lp.vehicle_soc > 0 and lp.limit_soc > 0 and lp.vehicle_soc >= lp.limit_soc:
         return STATUS_CHARGED
-    if "pv" in lp.mode:
-        # minpv/pv with no charge running = waiting for surplus.
-        return STATUS_WAITING_FOR_SUN
     if not lp.enabled:
+        if lp.mode in SOLAR_MODES and not _always_charge(lp):
+            # EVCC holds the charger back until there is enough surplus.
+            return STATUS_WAITING_FOR_SUN
+        # Always charge (minpv) never waits for surplus; something else
+        # holds the charger back, e.g. a heat pump at its temperature limit.
         return STATUS_WAITING_FOR_START
+    # Enabled but not drawing (heating element at temperature, car full
+    # without a SoC): EVCC is not waiting for anything.
     return STATUS_CONNECTED
+
+
+def _always_charge(lp: Loadpoint) -> bool:
+    # EVCC 0.321 reports minpv as smart + alwaysCharge on/once.
+    return lp.mode == "minpv" or lp.always_charge in ("on", "once")
 
 
 def evcc_mode(lp: Loadpoint) -> int:
     """Map an EVCC loadpoint mode onto a Venus OS Evcs_Mode code."""
     if lp.plan_active:
         return MODE_SCHEDULED
-    if "pv" in lp.mode:
+    if lp.mode in SOLAR_MODES:
         return MODE_AUTO
     return MODE_MANUAL
 
 
 class LoadpointDbusService:
-    PRODUCT_VERSION = "v2.7"
+    PRODUCT_VERSION = "v2.8"
 
     def __init__(self, service_name, device_instance, title, bus,
                  mgmt_connection="EVCC REST API", ac_position=0,

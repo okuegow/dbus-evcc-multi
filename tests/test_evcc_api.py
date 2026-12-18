@@ -93,6 +93,15 @@ def test_missing_optional_fields_use_defaults():
     assert lps[0].charge_power == 0.0
     assert lps[0].charge_total_import == 0.0
     assert lps[0].effective_max_current == 16
+    assert lps[0].always_charge == "off"
+
+
+def test_always_charge_is_parsed():
+    lps = _parse_loadpoints({
+        "loadpoints": [{"title": "WP", "mode": "smart", "alwaysCharge": "on"}]
+    })
+    assert lps[0].mode == "smart"
+    assert lps[0].always_charge == "on"
 
 
 def test_short_chargecurrents_padded_to_3():
