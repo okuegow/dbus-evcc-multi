@@ -19,7 +19,7 @@ def mock_dbus_service_class(monkeypatch):
     instances = {}
 
     def factory(service_name, device_instance, title, bus=None,
-                mgmt_connection=None, ac_position=0, evcc_version="",
+                mgmt_connection=None, ac_position=0,
                 energy=None):
         m = MagicMock(name="DbusSvc[" + title + "]")
         m.service_name = service_name
@@ -295,7 +295,7 @@ def test_dbus_service_construction_failure_skipped(
     instances = {}
 
     def factory(service_name, device_instance, title, bus=None,
-                mgmt_connection=None, ac_position=0, evcc_version="",
+                mgmt_connection=None, ac_position=0,
                 energy=None):
         if title == "HeatingElement":
             raise RuntimeError("simulated bus failure for HeatingElement")
@@ -333,7 +333,7 @@ def test_update_exception_in_one_lp_does_not_kill_tick(
     instances = {}
 
     def factory(service_name, device_instance, title, bus=None,
-                mgmt_connection=None, ac_position=0, evcc_version="",
+                mgmt_connection=None, ac_position=0,
                 energy=None):
         m = MagicMock()
         m.service_name = service_name
@@ -370,7 +370,7 @@ def test_mark_disconnected_exception_does_not_kill_tick(
     instances = {}
 
     def factory(service_name, device_instance, title, bus=None,
-                mgmt_connection=None, ac_position=0, evcc_version="",
+                mgmt_connection=None, ac_position=0,
                 energy=None):
         m = MagicMock()
         m.service_name = service_name

@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9] - 2026-12-31
+
+### Fixed
+- The VRM "Control panel" button appears again when the VRM tunnel is on.
+  Since v2.4 every charger reported the EVCC version (e.g. "0.321.0") as its
+  firmware version, and VRM only offers the button for EV chargers whose
+  firmware version is a number it accepts. Each charger now reports the
+  bridge's own version as a number (v2.9 = 0x0209FF). VRM picks up the new
+  value by itself, existing chargers keep their device instance and history.
+
+### Changed
+- The firmware version shown for each charger is the bridge version instead
+  of the EVCC version. VRM displays it as a plain number (133631 for v2.9).
+
 ## [2.8] - 2026-12-18
 
 ### Fixed

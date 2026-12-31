@@ -125,18 +125,28 @@ def evcc_mode(lp: Loadpoint) -> int:
     return MODE_MANUAL
 
 
+def victron_firmware_version(product_version: str) -> int:
+    """Encode "v2.9" the way Victron devices report /FirmwareVersion: 0x0209FF.
+
+    VRM shows the device-list Control panel button (the VRM tunnel) only for
+    EV chargers whose /FirmwareVersion is a number it accepts. Text such as
+    the EVCC version ("0.321.0") or a small number hides the button.
+    """
+    major, minor = (int(x) for x in product_version.lstrip("v").split(".")[:2])
+    return (major << 16) | (minor << 8) | 0xFF
+
+
 class LoadpointDbusService:
-    PRODUCT_VERSION = "v2.8"
+    PRODUCT_VERSION = "v2.9"
 
     def __init__(self, service_name, device_instance, title, bus,
                  mgmt_connection="EVCC REST API", ac_position=0,
-                 evcc_version="", energy=None):
+                 energy=None):
         self.service_name = service_name
         self.device_instance = device_instance
         self.title = title
         self.mgmt_connection = mgmt_connection
         self.ac_position = ac_position
-        self.evcc_version = evcc_version
         # Keeps /Ac/Energy/Forward monotonic and continuous. Without one we
         # would publish EVCC's raw counter, which jumps whenever the source
         # field or the underlying install changes (see energy.py).
@@ -165,9 +175,11 @@ class LoadpointDbusService:
         # VRM logs these three as device identity (vrmlogger/datalist.py).
         # There is no hardware behind us, so Model is constant and Serial is
         # derived from the loadpoint title, which is our identity anyway.
+        # FirmwareVersion is this bridge's version as a number; see
+        # victron_firmware_version() for why it must not be text.
         s.add_path("/Model", "EVCC loadpoint")
         s.add_path("/Serial", "evcc-%s" % self.title)
-        s.add_path("/FirmwareVersion", self.evcc_version or "unknown")
+        s.add_path("/FirmwareVersion", victron_firmware_version(self.PRODUCT_VERSION))
         s.add_path("/Connected", 1)
         s.add_path("/UpdateIndex", 0)
         s.add_path("/Position", self.ac_position)

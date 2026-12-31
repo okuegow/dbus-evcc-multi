@@ -15,12 +15,13 @@ from dbus_service import (
     LoadpointDbusService,
     evcc_mode,
     evcc_status,
+    victron_firmware_version,
 )
 from evcc_api import Loadpoint
 
 
 def _make_svc(monkeypatch, deviceinstance=56, title="HeatingElement",
-              ac_position=0, evcc_version=""):
+              ac_position=0):
     fake_vedbus = MagicMock()
     fake_vedbus.__enter__ = MagicMock(return_value=fake_vedbus)
     fake_vedbus.__exit__ = MagicMock(return_value=False)
@@ -42,7 +43,6 @@ def _make_svc(monkeypatch, deviceinstance=56, title="HeatingElement",
         title=title,
         bus=fake_bus,
         ac_position=ac_position,
-        evcc_version=evcc_version,
     )
     return svc, fake_vedbus, captured
 
@@ -470,9 +470,14 @@ def test_identity_paths_published(monkeypatch):
     paths = _added_paths(vedbus)
     assert paths["/Model"] == "EVCC loadpoint"
     assert paths["/Serial"] == "evcc-HeatingElement"
-    assert paths["/FirmwareVersion"] == "unknown"
+    assert paths["/FirmwareVersion"] == victron_firmware_version(
+        LoadpointDbusService.PRODUCT_VERSION)
 
 
-def test_firmware_version_reports_evcc_version(monkeypatch):
-    svc, vedbus, _ = _make_svc(monkeypatch, evcc_version="0.307.1")
-    assert _added_paths(vedbus)["/FirmwareVersion"] == "0.307.1"
+def test_firmware_version_is_a_number_vrm_accepts():
+    # VRM hides the device-list Control panel button (VRM tunnel) for EV
+    # chargers whose /FirmwareVersion is text or a small number. Tested on
+    # 21.12.2026: "0.318.1" and 1 hide it, 0x0100FF and above show it.
+    assert victron_firmware_version("v2.9") == 0x0209FF
+    assert victron_firmware_version("v2.10") == 0x020AFF
+    assert victron_firmware_version(LoadpointDbusService.PRODUCT_VERSION) >= 0x0100FF

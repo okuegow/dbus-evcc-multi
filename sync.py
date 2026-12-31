@@ -119,7 +119,6 @@ class LoadpointSync:
                         service_name, di, lp.title, bus=self.bus_factory(),
                         mgmt_connection=self.mgmt_connection,
                         ac_position=self.ac_position,
-                        evcc_version=self.client.version,
                         energy=self.store.energy_counter(lp.title),
                     )
                 except Exception:

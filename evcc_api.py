@@ -105,8 +105,6 @@ class EvccClient:
     def __init__(self, host: str, timeout: float = 10.0) -> None:
         self.host = host
         self.timeout = timeout
-        # Last EVCC version seen in /api/state; published as /FirmwareVersion.
-        self.version: str = ""
         self._session: Optional[requests.Session] = None
 
     @property
@@ -136,6 +134,4 @@ class EvccClient:
             raise EvccUnreachable(
                 "%s: invalid JSON: %s" % (self.state_url, e)
             ) from e
-        if isinstance(data, dict) and data.get("version"):
-            self.version = str(data["version"])
         return _parse_loadpoints(data)
